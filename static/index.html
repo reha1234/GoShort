@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener & QR Generator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 50px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 1em;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 18px 20px;
+        font-size: 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      input[type="text"]:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      button {
+        width: 100%;
+        padding: 18px;
+        font-size: 18px;
+        font-weight: 600;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .result {
+        display: none;
+        margin-top: 30px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result.show {
+        display: block;
+      }
+
+      .result-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .short-url-box {
+        margin-bottom: 25px;
+      }
+
+      .short-url {
+        width: 100%;
+        padding: 15px 20px;
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 18px;
+        color: #667eea;
+        font-weight: 600;
+        word-break: break-all;
+        text-align: center;
+        margin-bottom: 12px;
+      }
+
+      .copy-btn {
+        width: 100%;
+        padding: 15px 25px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 16px;
+      }
+
+      .copy-btn:hover {
+        background: #5568d3;
+      }
+
+      .copy-btn.copied {
+        background: #4caf50;
+      }
+
+      .qr-section {
+        text-align: center;
+      }
+
+      .qr-code {
+        margin-top: 15px;
+        display: inline-block;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .qr-code img {
+        display: block;
+        max-width: 256px;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      .error {
+        display: none;
+        padding: 15px;
+        background: #ffebee;
+        color: #c62828;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 4px solid #c62828;
+      }
+
+      .error.show {
+        display: block;
+        animation: shake 0.5s ease;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      .original-url {
+        margin-top: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        word-break: break-all;
+        font-size: 14px;
+        color: #666;
+        border-left: 4px solid #667eea;
+      }
+
+      .stats {
+        margin-top: 15px;
+        padding: 15px 20px;
+        background: white;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 15px;
+        color: #333;
+        border: 2px solid #e0e0e0;
+      }
+
+      .stats strong {
+        color: #667eea;
+        font-size: 24px;
+        display: block;
+        margin-top: 5px;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 30px 20px;
+        }
+
+        h1 {
+          font-size: 2em;
+        }
+
+        .short-url {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔗 URL Shortener</h1>
+      <p class="subtitle">Pemendek tautan cepat dengan QR Code gratis</p>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="urlInput"
+          placeholder="Masukkan URL panjang Anda... (https://example.com)"
+        />
+      </div>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="customAlias"
+          placeholder="Custom alias (opsional, contoh: promo2026)"
+          maxlength="20"
+        />
+        <small
+          style="display: block; margin-top: 8px; color: #666; font-size: 13px"
+        >
+          💡 Kosongkan untuk generate otomatis
+        </small>
+      </div>
+
+      <button id="shortenBtn" onclick="shortenURL()">Shorten URL</button>
+
+      <div class="error" id="errorMsg"></div>
+
+      <div class="result" id="result">
+        <div class="result-label">URL Pendek Anda</div>
+        <div class="short-url-box">
+          <div class="short-url" id="shortUrl"></div>
+          <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">
+            📋 Copy URL
+          </button>
+        </div>
+
+        <div class="original-url">
+          <strong>Original:</strong> <span id="originalUrl"></span>
+        </div>
+
+        <div class="stats" id="statsBox">
+          <div>📊 Total Klik</div>
+          <strong id="hitCount">0</strong>
+        </div>
+
+        <div class="qr-section">
+          <div class="result-label" style="margin-top: 20px">QR Code</div>
+          <div class="qr-code">
+            <img id="qrCode" alt="QR Code" />
+          </div>
+          <p style="margin-top: 10px; font-size: 13px; color: #888">
+            Scan untuk akses cepat via mobile
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const urlInput = document.getElementById("urlInput");
+      const customAlias = document.getElementById("customAlias");
+      const shortenBtn = document.getElementById("shortenBtn");
+      const result = document.getElementById("result");
+      const errorMsg = document.getElementById("errorMsg");
+      const shortUrl = document.getElementById("shortUrl");
+      const originalUrl = document.getElementById("originalUrl");
+      const qrCode = document.getElementById("qrCode");
+      const copyBtn = document.getElementById("copyBtn");
+      const hitCount = document.getElementById("hitCount");
+
+      let currentShortCode = "";
+
+      // Enter key support
+      urlInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          shortenURL();
+        }
+      });
+
+      customAlias.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          shortenURL();
+        }
+      });
+
+      // Auto-fetch stats every 3 seconds when result is showing
+      setInterval(() => {
+        if (currentShortCode && result.classList.contains("show")) {
+          fetchStats(currentShortCode);
+        }
+      }, 3000);
+
+      async function shortenURL() {
+        const url = urlInput.value.trim();
+        const alias = customAlias.value.trim();
+
+        // Hide previous results and errors
+        result.classList.remove("show");
+        errorMsg.classList.remove("show");
+
+        // Validation
+        if (!url) {
+          showError("Silakan masukkan URL");
+          return;
+        }
+
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+          showError("URL harus dimulai dengan http:// atau https://");
+          return;
+        }
+
+        // Validate custom alias
+        if (alias) {
+          if (alias.length < 3) {
+            showError("Custom alias minimal 3 karakter");
+            return;
+          }
+          if (!/^[a-zA-Z0-9-_]+$/.test(alias)) {
+            showError(
+              "Custom alias hanya boleh huruf, angka, dash (-) dan underscore (_)"
+            );
+            return;
+          }
+        }
+
+        // Show loading
+        shortenBtn.disabled = true;
+        shortenBtn.innerHTML = '<span class="loading"></span>';
+
+        try {
+          const requestBody = { url: url };
+          if (alias) {
+            requestBody.custom_alias = alias;
+          }
+
+          const response = await fetch("/api/shorten", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Terjadi kesalahan");
+          }
+
+          // Store current short code for stats polling
+          currentShortCode = data.short_code;
+
+          // Display results
+          shortUrl.textContent = data.short_url;
+          originalUrl.textContent = data.original_url;
+          qrCode.src = data.qr_code_path + "?t=" + Date.now();
+          hitCount.textContent = "0";
+
+          result.classList.add("show");
+
+          // Reset copy button
+          copyBtn.innerHTML = "📋 Copy URL";
+          copyBtn.classList.remove("copied");
+
+          // Fetch initial stats
+          fetchStats(data.short_code);
+        } catch (error) {
+          showError(error.message);
+        } finally {
+          shortenBtn.disabled = false;
+          shortenBtn.innerHTML = "Shorten URL";
+        }
+      }
+
+      async function fetchStats(shortCode) {
+        try {
+          const response = await fetch(`/api/stats/${shortCode}`);
+          if (response.ok) {
+            const data = await response.json();
+            hitCount.textContent = data.hits;
+          }
+        } catch (error) {
+          console.error("Failed to fetch stats:", error);
+        }
+      }
+
+      function copyToClipboard() {
+        const url = shortUrl.textContent;
+
+        navigator.clipboard
+          .writeText(url)
+          .then(() => {
+            copyBtn.innerHTML = "✓ Berhasil Disalin!";
+            copyBtn.classList.add("copied");
+
+            setTimeout(() => {
+              copyBtn.innerHTML = "📋 Copy URL";
+              copyBtn.classList.remove("copied");
+            }, 2000);
+          })
+          .catch((err) => {
+            // Fallback for older browsers
+            const textArea = document.createElement("textarea");
+            textArea.value = url;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+
+            copyBtn.innerHTML = "✓ Berhasil Disalin!";
+            copyBtn.classList.add("copied");
+
+            setTimeout(() => {
+              copyBtn.innerHTML = "📋 Copy URL";
+              copyBtn.classList.remove("copied");
+            }, 2000);
+          });
+      }
+
+      function showError(message) {
+        errorMsg.textContent = message;
+        errorMsg.classList.add("show");
+
+        setTimeout(() => {
+          errorMsg.classList.remove("show");
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
